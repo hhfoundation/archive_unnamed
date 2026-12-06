@@ -212,6 +212,7 @@ function runCmd(raw) {
     addLine("  cat entity_04.dat       - досье на аномалию ОБЪЕКТ-04", "white");
     addLine("  unlock <КЛЮЧ>           - расшифровать закрытый Протокол #04-ОМЕГА", "white");
     addLine("  clear                   - очистить экран терминала", "white");
+    addLine("  telegram                - открыть телеграм канал фонда Hidden Hand", "white")
     addLine("Подсказка: полный ключ можно ввести напрямую без команды unlock.", "muted");
     return;
   }
@@ -289,6 +290,11 @@ function runCmd(raw) {
   if (candidate.indexOf("171-dd3_") === 0) {
     addLine("[WARN] Обнаружен только фрагмент 1/3 (171-dd3_). Соберите остальные части ключа.", "warn");
     return;
+  }
+
+  if (lower === "telegram"){
+    window.open('https://t.me/+LZhO9zAIO-phNWEy', '_blank', 'noopener,noreferrer');
+    return
   }
 
   addLine("bash: " + cmd + ": команда не найдена или неверный ключ. Введите help.", "err");
