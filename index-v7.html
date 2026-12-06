@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HIDDEN HAND FOUNDATION // TERMINAL [PESBURG-04]</title>
+<style>
+  body {
+    background-color: #060807;
+    color: #39ff7a;
+    font-family: "Courier New", Consolas, Monaco, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+    padding: 18px;
+  }
+  #terminal {
+    max-width: 960px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+  }
+  .banner {
+    border: 1px solid #1e3326;
+    background: #0b100d;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    color: #c8dfd0;
+  }
+  .banner-title {
+    color: #39ff7a;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .banner-sub {
+    color: #ffb84d;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .line {
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 4px;
+  }
+  .ok { color: #39ff7a; font-weight: bold; }
+  .warn { color: #ffb84d; font-weight: bold; }
+  .err { color: #ff3b3b; font-weight: bold; }
+  .muted { color: #688573; }
+  .white { color: #d6e8dc; }
+  .quote { color: #e4d5b7; font-style: italic; }
+  .secret-box {
+    border: 1px solid #ff3b3b;
+    background: #140707;
+    color: #f2d5d5;
+    padding: 14px;
+    margin: 12px 0;
+  }
+  .quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .qbtn {
+    background: #0c120e;
+    border: 1px solid #1e3326;
+    color: #39ff7a;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .qbtn:hover {
+    background: #39ff7a;
+    color: #000;
+  }
+  .prompt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    border-top: 1px dashed #1e3326;
+    padding-top: 10px;
+  }
+  .prompt-label {
+    color: #39ff7a;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  #cmd-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  #send-btn {
+    background: #1d8f44;
+    border: none;
+    color: #000;
+    font-family: inherit;
+    font-weight: bold;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  #send-btn:hover {
+    background: #39ff7a;
+  }
+</style>
+</head>
+<body>
+<div id="terminal">
+  <div id="header-box" class="banner">
+    <div class="banner-title">HIDDEN HAND FOUNDATION // INTERNAL TERMINAL [PESBURG-04]</div>
+    <div class="banner-sub">NODE: HHF-PESBURG-04 | ARCHIVE: barboskiny2011unnamed.fla | CLEARANCE: LEVEL-4</div>
+  </div>
+  <div id="output"></div>
+  <div id="controls" style="display:none;">
+    <div class="quick-bar">
+      <button class="qbtn" onclick="runCmd('help')">help</button>
+      <button class="qbtn" onclick="runCmd('ls')">ls</button>
+    </div>
+    <div class="prompt-row">
+      <span class="prompt-label">guest@hhf-pesburg:~$</span>
+      <input type="text" id="cmd-input" placeholder="введите команду или ключ доступа..." autocomplete="off">
+      <button id="send-btn" onclick="submitInput()">ENTER</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var output = document.getElementById("output");
+var controls = document.getElementById("controls");
+var input = document.getElementById("cmd-input");
+
+var MASTER_KEY = "171-dd3_nh4ND_1=0Un|)_ation";
+
+var bootSteps = [
+  "[  0.000000] Linux version 4.19.0-hhf-sec (root@pesburg-node04) (gcc 8.3.0)",
+  "[  0.142108] Command line: BOOT_IMAGE=/vmlinuz-hhf root=/dev/sda1 ro quiet",
+  "[  0.410922] EXT4-fs (sda1): mounted filesystem with ordered data mode.",
+  "[  OK  ] Started Journal Service.",
+  "[  OK  ] Mounted /mnt/pesburg_archive (VHS_CAPTURE_DEVICE).",
+  "[ WARN ] File integrity mismatch in /var/archive/barboskiny2011unnamed.fla",
+  "[  OK  ] Loaded kernel module: vhs_ntsc_decoder.ko",
+  "[ FAIL ] Remote telemetry link to SECTOR-04 lost (ERR_CODE: error204).",
+  "[  OK  ] Starting Hidden Hand Foundation Internal Terminal v2.4...",
+  "------------------------------------------------------------------------",
+  "ДОБРО ПОЖАЛОВАТЬ В ТЕРМИНАЛ ARCHIVE-04.",
+  "Нажмите кнопку [help] или [ls], либо введите ключ дешифровки ниже."
+];
+
+function addLine(text, cls) {
+  var div = document.createElement("div");
+  div.className = "line" + (cls ? " " + cls : "");
+  div.textContent = text;
+  output.appendChild(div);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+function addHTML(html) {
+  var div = document.createElement("div");
+  div.className = "line";
+  div.innerHTML = html;
+  output.appendChild(div);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+var idx = 0;
+function bootTick() {
+  if (idx < bootSteps.length) {
+    var line = bootSteps[idx];
+    var cls = "white";
+    if (line.indexOf("[  OK  ]") !== -1) cls = "ok";
+    if (line.indexOf("[ WARN ]") !== -1) cls = "warn";
+    if (line.indexOf("[ FAIL ]") !== -1) cls = "err";
+    addLine(line, cls);
+    idx++;
+    setTimeout(bootTick, 140);
+  } else {
+    controls.style.display = "block";
+    input.focus();
+  }
+}
+
+function submitInput() {
+  var val = input.value.trim();
+  if (!val) return;
+  input.value = "";
+  runCmd(val);
+}
+
+function runCmd(raw) {
+  addLine("guest@hhf-pesburg:~$ " + raw, "ok");
+  var cmd = raw.trim();
+  var lower = cmd.toLowerCase();
+
+  if (lower === "clear") {
+    output.innerHTML = "";
+    addLine("Консоль очищена. Введите help или ls для просмотра архива.", "muted");
+    return;
+  }
+
+  if (lower === "help") {
+    addLine("ДОСТУПНЫЕ КОМАНДЫ ТЕРМИНАЛА:", "warn");
+    addLine("  ls                      - показать файлы в директории архива", "white");
+    addLine("  cat record_01.log       - отчёт об инциденте #01 (barboskiny2011unnamed.fla)", "white");
+    addLine("  cat record_02.log       - отчёт об инциденте #02 (эфир Бульд-ТВ)", "white");
+    addLine("  cat record_03.log       - отчёт об инциденте #03 (TEST SAMPLE / ночной рейд)", "white");
+    addLine("  cat entity_04.dat       - досье на аномалию ОБЪЕКТ-04", "white");
+    addLine("  unlock <КЛЮЧ>           - расшифровать закрытый Протокол #04-ОМЕГА", "white");
+    addLine("  clear                   - очистить экран терминала", "white");
+    addLine("Подсказка: полный ключ можно ввести напрямую без команды unlock.", "muted");
+    return;
+  }
+
+  if (lower === "ls" || lower === "dir") {
+    addLine("Содержимое /mnt/pesburg_archive:", "warn");
+    addLine("  -rw-r--r--  record_01.log", "white");
+    addLine("  -rw-r--r--  record_02.log", "white");
+    addLine("  -rw-r--r--  record_03.log", "white");
+    addLine("  -rw-r--r--  entity_04.dat", "white");
+    addLine("  -rw-------  protocol_04_omega.enc  [ЗАШИФРОВАНО: ТРЕБУЕТСЯ КЛЮЧ]", "err");
+    return;
+  }
+
+  if (lower === "cat record_01.log") {
+    addLine("=== АРХИВНАЯ ЗАПИСЬ #01 // barboskiny2011unnamed.fla ===", "warn");
+    addLine("Дата фиксации: 13.09.2013 | Субъект: Геннадий Барбоскин", "muted");
+    addLine("Первичное искажение исходного носителя зафиксировано в 2011 году. Субъект был изолирован в замкнутом кирпичном коридоре.", "white");
+    addLine("На стене зафиксирована инвертированная надпись NUR ESAELP (справа налево: 'PLEASE RUN' / 'ПОЖАЛУЙСТА, БЕГИ').", "white");
+    addLine("Аудиофиксация: «Ничего не понятно... Как мне выбраться отсюда? Кто здесь? ... Ну всё, мне конец!!!! Я в тупике!!!»", "quote");
+    addLine("Запись обрывается контактом с двумя оптическими точками в темноте и детонацией сектора.", "white");
+    return;
+  }
+
+  if (lower === "cat record_02.log") {
+    addLine("=== АРХИВНАЯ ЗАПИСЬ #02 // ЭФИР «БУЛЬД-ТВ» (ПЁСБУРГ) ===", "warn");
+    addLine("Дата фиксации: 15.09.2013 | Субъект: Дружок Барбоскин", "muted");
+    addLine("Спустя 48 часов субъект пришёл в сознание в лесном массиве в 1000 км от г. Пёсбург, после чего попал в тот же кирпичный тупик.", "white");
+    addLine("Для информационного прикрытия Фонд санкционировал экстренный выпуск вестей на «Бульд-ТВ» (ведущий: Мухтар Ржавкин).", "white");
+    addLine("Выдержка из эфира: «Его разорвали на части, а потом разбросали по всему лесу... Части тела повесили на верёвку 228.»", "quote");
+    return;
+  }
+
+  if (lower === "cat record_03.log") {
+    addLine("=== АРХИВНАЯ ЗАПИСЬ #03 // TEST SAMPLE (НОЧНОЙ РЕЙД) ===", "warn");
+    addLine("Статус: ГРУППА ПОТЕРЯНА | Код сбоя: error204", "err");
+    addLine("После траурных некрологов по «Бульд-ТВ» Елизавета Барбоскина осознала закономерность исчезновений («Только не это...»).", "white");
+    addLine("В пустом коридоре квартиры на потолке зафиксирована криптограмма: «утн фузнёрн» (шифр Цезаря +5: ОНИ ПОГИБЛИ).", "white");
+    addLine("Оперативник Hidden Hand Foundation направлен в ночной лес, где обнаружил отсечённую конечность (предположительно Геннадия Барбоскина), останки Елизаветы и вступил в контакт с ОБЪЕКТОМ-04.", "white");
+    addLine("Видеопоток оборвался сбоем Datamosh, утечкой фрагмента ключа и титрами «© студия «Мельница», error»", "white");
+    return;
+  }
+
+  if (lower === "cat entity_04.dat") {
+    addLine("=== ДОСЬЕ: ОБЪЕКТ-04 // КЛАСС: НЕУДЕРЖИМЫЙ ===", "err");
+    addLine("Личность субъекта: [ДАННЫЕ УДАЛЕНЫ / НЕ УСТАНОВЛЕНА]", "warn");
+    addLine("Описание по обрывкам видеофиксации: гуманоидная деформированная сущность небольшого роста с белым нетекстурированным покровом, увеличенными ушными раковинами, пустыми чёрными глазницами и аномально широкой пастью.", "white");
+    addLine("Свойства: перемещает жертв в подпространственный кирпичный коридор (NUR ESAELP) и ночной лес. При сближении вызывает жёсткий Datamosh и низкочастотный утробный рёв / клацанье челюстей.", "white");
+    return;
+  }
+
+  var candidate = cmd;
+  if (lower.indexOf("unlock ") === 0) {
+    candidate = cmd.substring(7).trim();
+  }
+
+  if (candidate === MASTER_KEY || lower === "cat protocol_04_omega.enc" && candidate === MASTER_KEY) {
+    addLine("[OK] КЛЮЧ ПОДТВЕРЖДЁН. РАСШИФРОВКА protocol_04_omega.enc...", "ok");
+    addHTML(
+      '<div class="secret-box">' +
+      '<div class="err" style="margin-bottom:8px;">[ДОСТУП РАЗРЕШЁН] // ПРОТОКОЛ #04-ОМЕГА: ИСТИННАЯ ПРИРОДА ИНЦИДЕНТА</div>' +
+      '<div>1. Инцидент в секторе «Пёсбург» не являлся случайностью. Файл <b>barboskiny2011unnamed.fla</b> использовался лабораторией Фонда в качестве носителя для тестирования поведенческих аномалий в замкнутой цифровой среде.</div><br>' +
+      '<div>2. Оперативник, отправленный в лес в ходе Записи #03, был намеренно направлен без тяжёлого вооружения — руководству требовалась видеофиксация реакции <b>Объекта-04</b> на живого наблюдателя.</div><br>' +
+      '<div>3. Вы собрали все три фрагмента ключа и восстановили целостность архива <b>unnamed</b>. Наблюдение продолжается. Не выключайте запись.</div>' +
+      '</div>'
+    );
+    return;
+  }
+
+  if (lower === "cat protocol_04_omega.enc") {
+    addLine("[ERROR] Файл protocol_04_omega.enc зашифрован. Введите 24-значный ключ доступа.", "err");
+    return;
+  }
+
+  if (candidate.indexOf("171-dd3_") === 0) {
+    addLine("[WARN] Обнаружен только фрагмент 1/3 (171-dd3_). Соберите остальные части ключа.", "warn");
+    return;
+  }
+
+  addLine("bash: " + cmd + ": команда не найдена или неверный ключ. Введите help.", "err");
+}
+
+input.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") submitInput();
+});
+
+bootTick();
+</script>
+</body>
+</html>
