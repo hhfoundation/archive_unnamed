@@ -300,6 +300,22 @@ function runCmd(raw) {
     return
   }
 
+  if (candidate === "unnamed_761ŃU,a") {
+  document.body.style.color = "#ff2a2a";
+  document.body.style.textShadow = "0 0 8px rgba(255, 42, 42, 0.7)";
+  addLine("[CRITICAL OVERRIDE // LEVEL-5 ACCEPTED]", "err");
+  addHTML(
+    '<div class="secret-box" style="border-color:#ff2a2a;">' +
+    '<div class="err" style="margin-bottom:8px;">[ДОСТУП РАЗРЕШЁН] // ПРОТОКОЛ #05-ЗЕРО: ПОЛНАЯ КОНСЕРВАЦИЯ СЕКТОРА ПЁСБУРГ</div>' +
+    '<div>1. Перехват <b>AUDIO_INTERCEPT_04</b> (16.09.2013 // 23:41:08) подтверждён. Субъекты «Роза» и «Тимоха» ликвидированы.</div><br>' +
+    '<div>2. Исходная группа (семья Барбоскиных) уничтожена полностью. Единственный оставшийся носитель — <b>Объект-04</b> (младший субъект).</div><br>' +
+    '<div>3. <b>Объект-04</b> покинул карантинный периметр <b>barboskiny2011unnamed.fla</b> и вышел в открытую сеть.</div><br>' +
+    '<div class="err">[ДИРЕКТИВА ФОНДА] Узел HHF-PESBURG-04 переводится в режим самоликвидации архива. Связь разорвана.</div>' +
+    '</div>'
+  );
+  return;
+}
+
   addLine("bash: " + cmd + ": команда не найдена или неверный ключ. Введите help.", "err");
 }
 
